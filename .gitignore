@@ -1,0 +1,32 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+.terraform.tfstate.lock.info
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Node
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+
+# Azure Functions yerel ayarları
+local.settings.json
+
+# Lambda paketleri
+*.zip
+
+# İşletim sistemi / editör
+Thumbs.db
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
