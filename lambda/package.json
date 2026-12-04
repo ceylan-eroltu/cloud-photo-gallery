@@ -1,0 +1,9 @@
+{
+  "name": "cpg-thumbnail",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "jimp": "^2.3.0"
+  }
+}
