@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cloud Photo Gallery</title>
+
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ST12VV3VZH"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-ST12VV3VZH");
+    </script>
+  </head>
+  <body>
+    <header>
+      <h1>Cloud Photo Gallery</h1>
+      <div class="auth">
+        <span id="userName"></span>
+        <button id="loginBtn">Microsoft ile giriş yap</button>
+        <button id="logoutBtn" hidden>Çıkış</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="welcome">
+        <p>Fotoğraflarınızı yüklemek ve görmek için giriş yapın.</p>
+      </section>
+
+      <section id="app" hidden>
+        <form id="uploadForm">
+          <input type="file" id="fileInput" accept="image/jpeg,image/png" required />
+          <input type="text" id="titleInput" placeholder="Başlık (isteğe bağlı)" maxlength="100" />
+          <button type="submit" id="uploadBtn">Yükle</button>
+        </form>
+        <p id="status"></p>
+        <div id="gallery"></div>
+      </section>
+    </main>
+
+    <footer>Azure: ön yüz, API, Entra ID, Key Vault · AWS: S3, Lambda, DynamoDB</footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
