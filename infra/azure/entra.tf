@@ -5,7 +5,7 @@ resource "random_uuid" "api_scope" {}
 resource "azuread_application" "web" {
   display_name     = "cpg-photo-gallery"
   sign_in_audience = "AzureADMyOrg"
-    owners = [
+  owners = [
     var.admin_object_id,
     azurerm_user_assigned_identity.github.principal_id
   ]
@@ -30,6 +30,9 @@ resource "azuread_application" "web" {
       "https://${azurerm_static_web_app.web.default_host_name}/",
       "http://localhost:5173/"
     ]
+  }
+  lifecycle {
+    ignore_changes = [identifier_uris]
   }
 }
 
