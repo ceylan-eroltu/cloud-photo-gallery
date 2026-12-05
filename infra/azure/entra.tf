@@ -5,6 +5,10 @@ resource "random_uuid" "api_scope" {}
 resource "azuread_application" "web" {
   display_name     = "cpg-photo-gallery"
   sign_in_audience = "AzureADMyOrg"
+    owners = [
+    var.admin_object_id,
+    azurerm_user_assigned_identity.github.principal_id
+  ]
 
   api {
     requested_access_token_version = 2
