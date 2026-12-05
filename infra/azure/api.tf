@@ -85,6 +85,8 @@ resource "azurerm_function_app_flex_consumption" "api" {
     AWS_REGION    = data.terraform_remote_state.aws.outputs.aws_region
     PHOTOS_BUCKET = data.terraform_remote_state.aws.outputs.photos_bucket_name
     PHOTOS_TABLE  = data.terraform_remote_state.aws.outputs.dynamodb_table_name
+    ENTRA_TENANT_ID = data.azurerm_client_config.current.tenant_id
+    ENTRA_CLIENT_ID = azuread_application.web.client_id
   }
 
   depends_on = [
