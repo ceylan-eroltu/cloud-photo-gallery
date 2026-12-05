@@ -5,3 +5,11 @@ output "static_web_app_url" {
 output "key_vault_name" {
   value = azurerm_key_vault.main.name
 }
+
+output "function_app_name" {
+  value = azurerm_function_app_flex_consumption.api.name
+}
+
+output "api_url" {
+  value = "https://${azurerm_function_app_flex_consumption.api.default_hostname}"
+}
