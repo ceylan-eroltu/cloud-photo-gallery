@@ -1,6 +1,7 @@
-variable "github_repo" {
-  type    = string
-  default = "ceylan-eroltu/cloud-photo-gallery"
+variable "github_sub_prefix" {
+  description = "GitHub OIDC subject öneki (immutable subject biçimi: kullanıcı@id/repo@id)"
+  type        = string
+  default     = "repo:ceylan-eroltu@223497246/cloud-photo-gallery@1483462529"
 }
 
 # AWS'ye "GitHub'ın verdiği kimlik kartlarına güven" diyoruz
@@ -22,8 +23,8 @@ resource "aws_iam_role" "github" {
         StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
         StringLike = {
           "token.actions.githubusercontent.com:sub" = [
-            "repo:${var.github_repo}:ref:refs/heads/main",
-            "repo:${var.github_repo}:pull_request"
+            "${var.github_sub_prefix}:ref:refs/heads/main",
+            "${var.github_sub_prefix}:pull_request"
           ]
         }
       }

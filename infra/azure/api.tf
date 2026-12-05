@@ -7,12 +7,12 @@ resource "azurerm_user_assigned_identity" "api" {
 
 # Function App'in kodunu tutacağı depolama
 resource "azurerm_storage_account" "func" {
-  name                     = "stcpgfn${random_string.suffix.result}"
-  resource_group_name      = azurerm_resource_group.main.name
-  location                 = azurerm_resource_group.main.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
-  min_tls_version          = "TLS1_2"
+  name                            = "stcpgfn${random_string.suffix.result}"
+  resource_group_name             = azurerm_resource_group.main.name
+  location                        = azurerm_resource_group.main.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  min_tls_version                 = "TLS1_2"
   allow_nested_items_to_be_public = false
 }
 
@@ -82,9 +82,9 @@ resource "azurerm_function_app_flex_consumption" "api" {
     KEY_VAULT_URI   = azurerm_key_vault.main.vault_uri
     AZURE_CLIENT_ID = azurerm_user_assigned_identity.api.client_id
 
-    AWS_REGION    = data.terraform_remote_state.aws.outputs.aws_region
-    PHOTOS_BUCKET = data.terraform_remote_state.aws.outputs.photos_bucket_name
-    PHOTOS_TABLE  = data.terraform_remote_state.aws.outputs.dynamodb_table_name
+    AWS_REGION      = data.terraform_remote_state.aws.outputs.aws_region
+    PHOTOS_BUCKET   = data.terraform_remote_state.aws.outputs.photos_bucket_name
+    PHOTOS_TABLE    = data.terraform_remote_state.aws.outputs.dynamodb_table_name
     ENTRA_TENANT_ID = data.azurerm_client_config.current.tenant_id
     ENTRA_CLIENT_ID = azuread_application.web.client_id
   }
