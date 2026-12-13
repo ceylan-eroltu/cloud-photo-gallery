@@ -3,7 +3,7 @@
 A small photo gallery where users sign in with **Microsoft Entra ID**, upload photos, and get thumbnails generated automatically by an **event-triggered serverless function**. The application is deployed across **two cloud providers (Microsoft Azure and AWS)**. All infrastructure is created with **Terraform** (remote state) and deployed by **GitHub Actions** using **OIDC** — there are no secrets in the code, the repository, or GitHub.
 
 - **Live site:** https://red-smoke-00664360f.3.azurestaticapps.net
-- **Demo video:** _ADD VIDEO LINK HERE_ (YouTube unlisted / OneDrive / Google Drive)
+- **Demo video:** https://youtu.be/wIYgTgaPzlk?si=Zx62MnJPxi5AWdSG
 
 ---
 
