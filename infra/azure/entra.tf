@@ -14,14 +14,15 @@ resource "azuread_application" "web" {
     requested_access_token_version = 2
 
     oauth2_permission_scope {
-      id                         = random_uuid.api_scope.result
-      value                      = "access_as_user"
-      type                       = "User"
-      enabled                    = true
-      admin_consent_display_name = "Fotograf galerisine erisim"
-      admin_consent_description  = "Kullanicinin kendi fotograflarini yuklemesine ve gormesine izin verir"
-      user_consent_display_name  = "Fotograf galerisine erisim"
-      user_consent_description   = "Kendi fotograflarinizi yuklemenize ve gormenize izin verir"
+      id      = random_uuid.api_scope.result
+      value   = "access_as_user"
+      type    = "User"
+      enabled = true
+
+      admin_consent_display_name = "Access the photo gallery"
+      admin_consent_description  = "Allows the user to upload and view their own photos"
+      user_consent_display_name  = "Access the photo gallery"
+      user_consent_description   = "Allows you to upload and view your own photos"
     }
   }
 

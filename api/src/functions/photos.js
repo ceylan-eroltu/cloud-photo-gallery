@@ -11,7 +11,7 @@ const TABLE = process.env.PHOTOS_TABLE;
 const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
 const TYPES = { "image/jpeg": "jpg", "image/png": "png" };
 
-// Her korumalı istekte önce token'ı doğrula
+// Validate the token before every protected request
 function withAuth(handler) {
   return async (request, context) => {
     try {
@@ -20,7 +20,7 @@ function withAuth(handler) {
     } catch (err) {
       if (err instanceof AuthError) return { status: 401, jsonBody: { error: err.message } };
       context.error(err);
-      return { status: 500, jsonBody: { error: "Sunucu hatasi" } };
+      return { status: 500, jsonBody: { error: "Server error" } };
     }
   };
 }
@@ -28,7 +28,7 @@ function withAuth(handler) {
 const signedGet = (s3, key) =>
   getSignedUrl(s3, new GetObjectCommand({ Bucket: BUCKET, Key: key }), { expiresIn: 3600 });
 
-// Kullanıcının fotoğraflarını listele (en yeni önce)
+// List the user's photos (newest first)
 app.http("listPhotos", {
   methods: ["GET"],
   authLevel: "anonymous",
@@ -55,7 +55,7 @@ app.http("listPhotos", {
   }),
 });
 
-// Yükleme için imzalı link ver
+// Return a pre-signed upload URL
 app.http("createUploadUrl", {
   methods: ["POST"],
   authLevel: "anonymous",
@@ -63,12 +63,12 @@ app.http("createUploadUrl", {
   handler: withAuth(async (request, context, user) => {
     const body = await request.json().catch(() => ({}));
     const ext = TYPES[body.contentType];
-    if (!ext) return { status: 400, jsonBody: { error: "Sadece JPEG veya PNG yuklenebilir" } };
+    if (!ext) return { status: 400, jsonBody: { error: "Only JPEG or PNG images are allowed" } };
     if (!Number.isInteger(body.size) || body.size <= 0 || body.size > MAX_SIZE) {
-      return { status: 400, jsonBody: { error: "Dosya en fazla 10 MB olabilir" } };
+      return { status: 400, jsonBody: { error: "File must be 10 MB or smaller" } };
     }
 
-    const title = String(body.title || "Adsiz").slice(0, 100);
+    const title = String(body.title || "Untitled").slice(0, 100);
     const photoId = `${Date.now()}-${randomUUID().slice(0, 8)}`;
     const originalKey = `uploads/${user.userId}/${photoId}.${ext}`;
 
@@ -92,7 +92,7 @@ app.http("createUploadUrl", {
   }),
 });
 
-// Fotoğrafı sil
+// Delete a photo
 app.http("deletePhoto", {
   methods: ["DELETE"],
   authLevel: "anonymous",
@@ -103,7 +103,7 @@ app.http("deletePhoto", {
     const key = { userId: user.userId, photoId };
 
     const { Item } = await ddb.send(new GetCommand({ TableName: TABLE, Key: key }));
-    if (!Item) return { status: 404, jsonBody: { error: "Fotograf bulunamadi" } };
+    if (!Item) return { status: 404, jsonBody: { error: "Photo not found" } };
 
     await Promise.all(
       [Item.originalKey, Item.thumbKey].filter(Boolean)
