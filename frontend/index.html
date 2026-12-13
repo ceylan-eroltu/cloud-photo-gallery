@@ -1,9 +1,14 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cloud Photo Gallery</title>
+    <meta name="description" content="Upload your photos securely and get thumbnails in seconds." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📷</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <!-- Google Analytics 4 -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ST12VV3VZH"></script>
@@ -15,32 +20,105 @@
     </script>
   </head>
   <body>
-    <header>
-      <h1>Cloud Photo Gallery</h1>
-      <div class="auth">
-        <span id="userName"></span>
-        <button id="loginBtn">Microsoft ile giriş yap</button>
-        <button id="logoutBtn" hidden>Çıkış</button>
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="/">
+          <span class="brand-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <span>Cloud Photo Gallery</span>
+        </a>
+        <div class="auth">
+          <div id="userChip" class="user-chip" hidden>
+            <span id="avatar" class="avatar"></span>
+            <span id="userName"></span>
+          </div>
+          <button id="loginBtn" class="btn btn-primary">Sign in with Microsoft</button>
+          <button id="logoutBtn" class="btn btn-ghost" hidden>Sign out</button>
+        </div>
       </div>
     </header>
 
     <main>
-      <section id="welcome">
-        <p>Fotoğraflarınızı yüklemek ve görmek için giriş yapın.</p>
+      <!-- Signed-out view -->
+      <section id="welcome" class="hero">
+        <div class="hero-text">
+          <span class="badge">Runs on Azure + AWS</span>
+          <h1>Move your memories to the <span class="gradient-text">cloud</span>.</h1>
+          <p>Upload your photos securely and get thumbnails generated automatically in seconds. Your gallery is visible only to you.</p>
+          <button id="heroLoginBtn" class="btn btn-primary btn-lg">Get started with Microsoft →</button>
+          <ul class="features">
+            <li><strong>Secure sign-in</strong><span>Microsoft Entra ID</span></li>
+            <li><strong>Instant thumbnails</strong><span>AWS Lambda</span></li>
+            <li><strong>Private storage</strong><span>Private S3 + signed links</span></li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="polaroid p1"><div class="ph ph1"></div><span>Cappadocia</span></div>
+          <div class="polaroid p2"><div class="ph ph2"></div><span>Kaş</span></div>
+          <div class="polaroid p3"><div class="ph ph3"></div><span>Old Town</span></div>
+        </div>
       </section>
 
+      <!-- Signed-in view -->
       <section id="app" hidden>
-        <form id="uploadForm">
-          <input type="file" id="fileInput" accept="image/jpeg,image/png" required />
-          <input type="text" id="titleInput" placeholder="Başlık (isteğe bağlı)" maxlength="100" />
-          <button type="submit" id="uploadBtn">Yükle</button>
+        <div class="page-head">
+          <h2 id="greeting">Your gallery</h2>
+          <p class="muted">Upload, search, view and manage your photos.</p>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="stat-value" id="statTotal">0</span><span class="stat-label">Photos</span></div>
+          <div class="stat"><span class="stat-value" id="statPending">0</span><span class="stat-label">Processing</span></div>
+          <div class="stat"><span class="stat-value" id="statLast">–</span><span class="stat-label">Last upload</span></div>
+        </div>
+
+        <form id="uploadForm" class="upload-card">
+          <label id="dropzone" class="dropzone" for="fileInput">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png" hidden />
+            <img id="preview" class="preview" alt="" hidden />
+            <div id="dropHint" class="drop-hint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <strong>Drag and drop a photo</strong>
+              <span>or click to browse · JPEG / PNG · up to 10 MB</span>
+            </div>
+          </label>
+          <div class="upload-side">
+            <label class="field-label" for="titleInput">Title</label>
+            <input type="text" id="titleInput" placeholder="e.g. Sunset over the old harbour" maxlength="100" />
+            <p id="fileInfo" class="file-info muted">No file selected yet</p>
+            <div id="progress" class="progress" hidden><div id="progressBar" class="progress-bar"></div></div>
+            <button type="submit" id="uploadBtn" class="btn btn-primary btn-block" disabled>Upload</button>
+          </div>
         </form>
-        <p id="status"></p>
-        <div id="gallery"></div>
+
+        <div class="toolbar">
+          <input type="search" id="searchInput" placeholder="Search by title…" />
+          <select id="sortSelect" aria-label="Sort">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="az">A → Z</option>
+          </select>
+        </div>
+
+        <div id="gallery" class="gallery"></div>
       </section>
     </main>
 
-    <footer>Azure: ön yüz, API, Entra ID, Key Vault · AWS: S3, Lambda, DynamoDB</footer>
+    <!-- Full-screen viewer -->
+    <div id="lightbox" class="lightbox" hidden>
+      <button id="lightboxClose" class="lightbox-close" aria-label="Close">×</button>
+      <figure>
+        <img id="lightboxImg" alt="" />
+        <figcaption id="lightboxCaption"></figcaption>
+      </figure>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <footer>
+      <p>Cloud Photo Gallery · Azure: front end, API, Entra ID, Key Vault · AWS: S3, Lambda, DynamoDB</p>
+    </footer>
 
     <script type="module" src="/src/main.js"></script>
   </body>
